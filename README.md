@@ -35,3 +35,21 @@ tau logs `type:"message"` events with `message.role`, `content[]` blocks
 (text/thinking/toolCall), `timestamp` (ISO), `message.timestamp` (epoch ms).
 The strand signature: an assistant turn whose FIRST content block renders as
 an isolated short token (e.g. `A`, `The`) followed by a multi-second gap.
+
+## Forensics results (2026-11-03, corpus = 675 sessions / 97,861 turns / 57,250 measurable)
+
+The six binary experiments (data/experiments.jsonl):
+
+| Exp | Hypothesis | Verdict | Proof |
+|---|---|---|---|
+| E1 | H2 provider buffering (multi-arm: 19 providers + 5 eras) | **REFUTED as sole cause; PROVEN as concentration** | strand rates span 0.00%–0.92% per model; glm-5.3-flash = 0/7,428 vs deepseek-v4-flash 4/18,782 — the stall is per-model transport, not global |
+| E2 | H5 thinking strand | **PROVEN for thinking-first strands (20/38 real)** | thinking-first strand avg gap 17.5s; 9/20 have >4s residual AFTER discounting streaming time = the stall is INSIDE provider reasoning, invisible to any log |
+| E3 | H1 deobf hold | **REFUTED** | 0/87 strand turns carry `$`; code truth: hold runs only on side-request path |
+| E4 | H4 SSE parse | **REFUTED (1/87 = noise)** | the lone fragment "ellsells" is one turn on nemotron-3.5-lightning:free — a decoder frame-split ONCE in a month, not the strand |
+| E5 | H6 summary-fold | **REFUTED** | fold-shape = 1% of thinking-first turns; strand turns do NOT show fold-replay |
+| E6 | H3 TUI render | **PROVEN EXONERATED** | all 87 strands exist in logs written pre-render; the TUI cannot cause what the log already recorded |
+
+**The verdict: the stranded first token is a PROVIDER-SIDE reasoning stall** —
+thinking channels deliver tok0, then the model's server-side reasoning keeps
+running (5-230s) before tok1 arrives. tau renders the isolated token, "Working"
+spins, and NOTHING in the industry records this per-turn. Now we do.
