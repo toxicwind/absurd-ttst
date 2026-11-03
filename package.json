@@ -1,0 +1,19 @@
+{
+	"name": "@geode/absurd-ttst",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "The hyper-obtuse instrument: time-to-second-token per streamed turn. Proves what caused the stranded first token / 6s inter-token gap, attributed per provider/model. Nobody in the 98% tracks this; the 2% owns it.",
+	"bin": {
+		"absurd-ttst": "./bin/absurd-ttst.ts",
+		"absurd-ttst-daemon": "./bin/absurd-ttst-daemon.ts"
+	},
+	"scripts": {
+		"scan": "bun bin/absurd-ttst.ts scan",
+		"forensics": "bun bin/absurd-ttst.ts forensics",
+		"all": "bun bin/absurd-ttst.ts all",
+		"daemon": "bun bin/absurd-ttst-daemon.ts --port 25292",
+		"test": "bun test"
+	},
+	"dependencies": {}
+}
